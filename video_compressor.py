@@ -5,7 +5,21 @@ import threading
 
 def run_command(cmd, on_output=None, stop_event: threading.Event = None):
     # Runs a subprocess and streams stdout/stderr lines to on_output
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+    # On Windows, prevent a separate console window from appearing for ffmpeg by
+    # using CREATE_NO_WINDOW and a STARTUPINFO that hides the window.
+    popen_kwargs = dict(stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+    if os.name == 'nt':
+        try:
+            popen_kwargs['creationflags'] = subprocess.CREATE_NO_WINDOW
+            si = subprocess.STARTUPINFO()
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            si.wShowWindow = subprocess.SW_HIDE
+            popen_kwargs['startupinfo'] = si
+        except Exception:
+            # fallback: ignore startupinfo if not available
+            pass
+
+    p = subprocess.Popen(cmd, **popen_kwargs)
     try:
         for line in p.stdout:
             if on_output:
