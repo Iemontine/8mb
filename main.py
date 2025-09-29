@@ -140,8 +140,13 @@ class DarkWindow(QtWidgets.QWidget):
         self.btn_cancel = QtWidgets.QPushButton("Cancel")
         self.btn_cancel.clicked.connect(self.cancel)
         self.btn_cancel.setEnabled(False)
+        self.btn_open_location = QtWidgets.QPushButton("Open file location")
+        self.btn_open_location.clicked.connect(self.open_file_location)
+        # hidden until a successful output is produced
+        self.btn_open_location.setVisible(False)
         hbox.addWidget(self.btn_start)
         hbox.addWidget(self.btn_cancel)
+        hbox.addWidget(self.btn_open_location)
         layout.addLayout(hbox)
 
         self.progress = QtWidgets.QProgressBar()
@@ -245,6 +250,8 @@ class DarkWindow(QtWidgets.QWidget):
 
         self.btn_start.setEnabled(False)
         self.btn_cancel.setEnabled(True)
+        # hide open-location while running
+        self.btn_open_location.setVisible(False)
 
         # start a timer to poll thread completion
         self.timer = QtCore.QTimer(self)
@@ -264,6 +271,31 @@ class DarkWindow(QtWidgets.QWidget):
             self.btn_start.setEnabled(True)
             self.btn_cancel.setEnabled(False)
             self.log_line("Compression finished or stopped.")
+            # enable open location button if output exists
+            try:
+                out = sanitize_path(self.output_edit.text().strip())
+                if out and os.path.exists(out):
+                    self.btn_open_location.setVisible(True)
+                    self.btn_open_location.setEnabled(True)
+            except Exception:
+                pass
+
+    def open_file_location(self):
+        """Open the output file location in Explorer and select the file."""
+        out = sanitize_path(self.output_edit.text().strip())
+        if not out:
+            return
+        abspath = os.path.abspath(out)
+        if os.path.exists(abspath):
+            # explorer /select,<path>
+            try:
+                subprocess.Popen(["explorer", "/select,", abspath])
+            except Exception:
+                # fallback: open folder
+                folder = os.path.dirname(abspath)
+                subprocess.Popen(["explorer", folder])
+        else:
+            QtWidgets.QMessageBox.information(self, "Not found", "Output file not found on disk.")
 
 
 def main():
