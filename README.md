@@ -1,16 +1,14 @@
 # 8MB Video Compressor (PyQt5)
 
-This small tool compresses any input video into an ~8MB file using ffmpeg. It's intentionally aggressive — "at any cost" — so quality may be very low for long videos.
+This tool compresses any input video into an ~8MB file using ffmpeg.
 
 ## Features
 - Modern dark PyQt5 GUI with a coder/hacker aesthetic
 - Select any input video, choose target size (default 8 MB)
-- Two-pass ffmpeg encoding with bitrate calculation to meet target size
 - Live progress and logs
 
 ## Requirements
 - Python 3.8+
-- PyQt5 (install via pip)
 - ffmpeg (and ffprobe) must be installed and on PATH. Download from https://ffmpeg.org
 
 ## Quick install
