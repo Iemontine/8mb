@@ -3,7 +3,7 @@
 This tool compresses any input video into an ~8MB file using ffmpeg.
 
 ## Features
-- Modern dark PyQt5 GUI with a coder/hacker aesthetic
+- PyQt5 GUI
 - Select any input video, choose target size (default 8 MB)
 - Live progress and logs
 
